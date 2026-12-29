@@ -1,5 +1,552 @@
-<html>
-	<body>
-		<h1>smk.net.br</h1>
-	</body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SMK Tech | Python, Cloud & Kubernetes Consulting</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0c0c0c;
+      --panel: rgba(20, 20, 20, 0.75);
+      --border: rgba(255,255,255,0.05);
+      --grid: rgba(166, 226, 46, 0.08);
+      --green: #a6e22e;
+      --pink: #f92672;
+      --yellow: #e6db74;
+      --cyan: #66d9ef;
+      --purple: #ae81ff;
+      --orange: #fd971f;
+      --text: #f8f8f2;
+      --muted: #8b8b8b;
+      --glow: 0 0 24px rgba(166, 226, 46, 0.45);
+      --radius: 18px;
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      background: radial-gradient(circle at 15% 20%, rgba(166,226,46,0.12), transparent 30%),
+                  radial-gradient(circle at 80% 10%, rgba(102,217,239,0.12), transparent 28%),
+                  radial-gradient(circle at 50% 80%, rgba(249,38,114,0.15), transparent 35%),
+                  var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+    canvas#matrix {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.35;
+      mix-blend-mode: screen;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(16px);
+      background: rgba(12,12,12,0.8);
+      border-bottom: 1px solid var(--border);
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 7vw;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .brand .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: var(--glow);
+    }
+    nav a {
+      color: var(--text);
+      text-decoration: none;
+      margin-left: 22px;
+      font-weight: 500;
+      transition: color 0.2s ease, text-shadow 0.2s ease;
+    }
+    nav a:hover { color: var(--green); text-shadow: var(--glow); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 20px;
+      border-radius: 14px;
+      border: 1px solid var(--green);
+      color: var(--bg);
+      background: linear-gradient(120deg, var(--green), #c9ff7b);
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      box-shadow: var(--glow);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn.secondary {
+      background: transparent;
+      color: var(--text);
+      border-color: var(--border);
+      box-shadow: none;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(166,226,46,0.35); }
+
+    main { position: relative; z-index: 1; }
+    section {
+      padding: 72px 7vw;
+      position: relative;
+    }
+    .hero {
+      min-height: 82vh;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 40px;
+      align-items: center;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: rgba(255,255,255,0.02);
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--green);
+    }
+    h1 {
+      font-size: clamp(36px, 5vw, 60px);
+      line-height: 1.05;
+      margin: 18px 0;
+      letter-spacing: -0.02em;
+    }
+    .lead {
+      font-size: 18px;
+      color: var(--muted);
+      max-width: 650px;
+      line-height: 1.6;
+    }
+
+    .hero-card {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      border-radius: var(--radius);
+      padding: 22px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    }
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(166,226,46,0.12), rgba(102,217,239,0.06));
+      opacity: 0.5;
+      pointer-events: none;
+    }
+    .code {
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      font-size: 14px;
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 14px;
+      padding: 16px;
+      overflow: auto;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+      position: relative;
+    }
+    .code .accent { color: var(--green); }
+    .code .string { color: var(--yellow); }
+    .code .keyword { color: var(--pink); }
+    .code .type { color: var(--cyan); }
+    .code .comment { color: #75715e; }
+
+    .grid {
+      display: grid;
+      gap: 22px;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 18px 20px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover { transform: translateY(-6px); border-color: var(--green); box-shadow: var(--glow); }
+    .card h3 { margin: 8px 0 8px; letter-spacing: -0.01em; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 18px;
+    }
+    .metric {
+      padding: 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(166,226,46,0.10), rgba(166,226,46,0.02));
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .metric strong { display: block; font-size: 28px; color: var(--green); margin-bottom: 6px; }
+    .section-title { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+    .divider { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(166,226,46,0.5), transparent); border: none; }
+
+    .process {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+    .step {
+      padding: 18px;
+      border-radius: var(--radius);
+      border: 1px dashed var(--border);
+      background: rgba(255,255,255,0.02);
+    }
+    .step strong { color: var(--green); }
+
+    .logo-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 14px;
+      opacity: 0.8;
+    }
+    .logo {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      background: rgba(255,255,255,0.02);
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      background: rgba(0,0,0,0.75);
+      padding: 36px 7vw 40px;
+      color: var(--muted);
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+    .links a { color: var(--muted); text-decoration: none; display: block; margin-bottom: 8px; }
+    .links a:hover { color: var(--green); }
+
+    @media (max-width: 700px) {
+      nav a { margin-left: 12px; }
+      .btn { width: 100%; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrix"></canvas>
+  <header>
+    <nav>
+      <div class="brand">
+        <div class="dot"></div>
+        <span>SMK Tech</span>
+      </div>
+      <div>
+        <a href="#services">Services</a>
+        <a href="#cases">Case Notes</a>
+        <a href="#stack">Stack</a>
+        <a href="#contact">Contact</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <div class="tag">Python-first cloud consulting</div>
+        <h1>Matrix-grade delivery for Python, Kubernetes & AWS.</h1>
+        <p class="lead">SMK Tech embeds elite Python engineers, SREs, and cloud architects to ship resilient APIs, data platforms, and Kubernetes workloads. We move fast without breaking prod.</p>
+        <div style="margin-top:24px; display:flex; gap:12px; flex-wrap:wrap;">
+          <a class="btn" href="#contact">Book a consult</a>
+          <a class="btn secondary" href="#cases">View recent wins</a>
+        </div>
+        <div class="metrics" style="margin-top:26px;">
+          <div class="metric"><strong>250ms</strong>p99 API targets achieved</div>
+          <div class="metric"><strong>99.95%</strong>SLOs guarded in prod</div>
+          <div class="metric"><strong>72h</strong>From audit to action plan</div>
+        </div>
+      </div>
+      <div class="hero-card">
+        <div class="pill">Sample delivery sketch</div>
+        <div class="code" aria-label="Python snippet">
+<pre><span class="comment"># ultra-fast async API baseline</span>
+<span class="keyword">from</span> fastapi <span class="keyword">import</span> FastAPI
+<span class="keyword">from</span> pydantic <span class="keyword">import</span> BaseModel
+<span class="keyword">import</span> uvloop
+
+app = FastAPI(title=<span class="string">"SMK Tech"</span>)
+uvloop.install()
+
+<span class="keyword">class</span> <span class="type">Payload</span>(BaseModel):
+    user_id: <span class="type">int</span>
+    items: <span class="type">list</span>[<span class="type">str</span>]
+
+@app.post(<span class="string">"/score"</span>)
+<span class="keyword">async def</span> score(payload: Payload):
+    features = await fetch_features(payload.user_id)
+    <span class="keyword">return</span> {<span class="string">"score"</span>: model.predict(features, payload.items)}
+</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="services">
+      <div class="section-title">
+        <h2>What we solve</h2>
+        <hr class="divider">
+      </div>
+      <div class="grid">
+        <div class="card">
+          <div class="pill">Python platforms</div>
+          <h3>API & data backbones</h3>
+          <p>Design, benchmark, and harden FastAPI/Django stacks with modern typing, profiling, and observability baked in.</p>
+        </div>
+        <div class="card">
+          <div class="pill">Kubernetes</div>
+          <h3>Zero-downtime shipping</h3>
+          <p>GitOps pipelines, progressive delivery, and autoscaling strategies tuned for your latency and cost targets.</p>
+        </div>
+        <div class="card">
+          <div class="pill">AWS & FinOps</div>
+          <h3>Cloud efficiency</h3>
+          <p>Well-Architected reviews, IaC baselines (Terraform/CDK), and spend control playbooks that leadership loves.</p>
+        </div>
+        <div class="card">
+          <div class="pill">SRE coaching</div>
+          <h3>Reliability culture</h3>
+          <p>Incident response drills, SLO/SLI design, and dashboards that make on-call peaceful again.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="cases">
+      <div class="section-title">
+        <h2>Recent wins</h2>
+        <hr class="divider">
+      </div>
+      <div class="grid">
+        <div class="card">
+          <div class="pill">Fintech</div>
+          <h3>Monolithic to services in 90 days</h3>
+          <p>Split a legacy Django core into typed FastAPI services with async SQLAlchemy, cutting p99 latency from 480ms to 140ms.</p>
+        </div>
+        <div class="card">
+          <div class="pill">Retail data</div>
+          <h3>ETL to real-time</h3>
+          <p>Rebuilt batch ETLs into event-driven pipelines on Kinesis + Lambda, delivering fresh inventory data in under 2 minutes.</p>
+        </div>
+        <div class="card">
+          <div class="pill">SaaS</div>
+          <h3>Prod hardening</h3>
+          <p>Introduced chaos drills and circuit breakers; SLO burn alerts reduced noise by 60% while uptime improved to 99.97%.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="stack">
+      <div class="section-title">
+        <h2>Tech stack sweet spot</h2>
+        <hr class="divider">
+      </div>
+      <div class="grid">
+        <div class="card">
+          <h3>Delivery pipeline</h3>
+          <p>GitHub Actions · ArgoCD · Helm · k6 · OpenTelemetry · Grafana</p>
+        </div>
+        <div class="card">
+          <h3>Python choices</h3>
+          <p>FastAPI · Django · Pydantic · Poetry · Ruff · mypy · pytest-benchmark</p>
+        </div>
+        <div class="card">
+          <h3>Cloud & data</h3>
+          <p>AWS EKS · ECS · Lambda · RDS · DynamoDB · S3 · Step Functions · Redis · Kafka</p>
+        </div>
+        <div class="card">
+          <h3>IaC & policy</h3>
+          <p>Terraform · CDK · Pulumi · Conftest · OPA · Security Hub · GuardDuty</p>
+        </div>
+      </div>
+      <div class="hero-card" style="margin-top:26px;">
+        <div class="pill">IaC snapshot</div>
+        <div class="code" aria-label="Infrastructure snippet">
+<pre><span class="comment"># Kubernetes service mesh baseline</span>
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - gateway.yaml
+  - canary-rollout.yaml
+configMapGenerator:
+  - name: smk-observability
+    literals:
+      - OTEL_EXPORTER_OTLP_ENDPOINT=https://otel.smk.tech
+patches:
+  - target:
+      kind: Rollout
+    patch: |
+      - op: replace
+        path: /spec/strategy/canary/trafficRouting/istio/virtualService/name
+        value: smk-api-vs
+</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="process">
+      <div class="section-title">
+        <h2>How engagement works</h2>
+        <hr class="divider">
+      </div>
+      <div class="process">
+        <div class="step"><strong>01 / Audit</strong><br>Architecture + observability review, code profiling, and SLO mapping within 72 hours.</div>
+        <div class="step"><strong>02 / Plan</strong><br>Roadmap with measurable targets: latency, error budgets, cost ceilings, team rituals.</div>
+        <div class="step"><strong>03 / Build</strong><br>Pair with your team, ship features, IaC, pipelines, and monitoring in tight loops.</div>
+        <div class="step"><strong>04 / Transfer</strong><br>Playbooks, runbooks, and training sessions so your crew owns the system confidently.</div>
+      </div>
+    </section>
+
+    <section id="partners">
+      <div class="section-title">
+        <h2>Trusted by teams who ship</h2>
+        <hr class="divider">
+      </div>
+      <div class="logo-row">
+        <div class="logo">PYDATA</div>
+        <div class="logo">K8S CORE</div>
+        <div class="logo">AWS BUILD</div>
+        <div class="logo">FINTECH LAB</div>
+        <div class="logo">RETAILX</div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="section-title">
+        <h2>Launch the next sprint</h2>
+        <hr class="divider">
+      </div>
+      <div class="hero-card">
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:18px; align-items:center;">
+          <div>
+            <h3 style="margin-top:0;">Tell us about the challenge</h3>
+            <p class="lead">We reply within one business day. Expect a concise plan, not a sales script.</p>
+            <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:14px;">
+              <a class="btn" href="mailto:samuel@smk.net.br?subject=Consulting%20inquiry">Email the team</a>
+              <a class="btn secondary" href="https://cal.com" target="_blank" rel="noreferrer">Book a 30-min slot</a>
+            </div>
+          </div>
+          <div class="card" style="margin:0;">
+            <div class="pill">What you'll get</div>
+            <ul style="margin-top:12px; color: var(--muted); line-height:1.6; padding-left:18px;">
+              <li>Architecture + SLO snapshot</li>
+              <li>Quick wins for latency, cost, and reliability</li>
+              <li>Delivery timeline with responsible roles</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <div class="brand"><div class="dot"></div><span>SMK Tech</span></div>
+        <p>Python-native consulting for teams that care about uptime and velocity.</p>
+      </div>
+      <div class="links">
+        <a href="#services">Services</a>
+        <a href="#cases">Case notes</a>
+        <a href="#stack">Stack</a>
+      </div>
+      <div class="links">
+        <a href="mailto:hello@smk.tech">hello@smk.tech</a>
+        <a href="https://www.linkedin.com" target="_blank" rel="noreferrer">LinkedIn</a>
+        <a href="https://github.com" target="_blank" rel="noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Matrix rain effect on canvas
+    const canvas = document.getElementById('matrix');
+    const ctx = canvas.getContext('2d');
+    let width, height, columns, drops;
+    const symbols = 'アカサタナハマヤラワ0123456789abcdef';
+
+    function initMatrix() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      columns = Math.floor(width / 20);
+      drops = Array(columns).fill(1);
+    }
+
+    function drawMatrix() {
+      ctx.fillStyle = 'rgba(12, 12, 12, 0.08)';
+      ctx.fillRect(0, 0, width, height);
+      ctx.fillStyle = '#a6e22e';
+      ctx.font = '16px "JetBrains Mono"';
+      drops.forEach((y, i) => {
+        const text = symbols[Math.floor(Math.random() * symbols.length)];
+        const x = i * 20;
+        ctx.fillText(text, x, y * 20);
+        if (y * 20 > height && Math.random() > 0.975) drops[i] = 0;
+        drops[i]++;
+      });
+    }
+
+    initMatrix();
+    setInterval(drawMatrix, 50);
+    window.addEventListener('resize', initMatrix);
+
+    // Smooth scroll for nav links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', e => {
+        const target = document.querySelector(anchor.getAttribute('href'));
+        if (!target) return;
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  </script>
+</body>
 </html>
